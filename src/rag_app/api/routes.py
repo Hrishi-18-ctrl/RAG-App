@@ -7,7 +7,7 @@ from rag_app.api.schemas import AskRequest, AskResponse, IngestResponse
 from rag_app.core.llm import get_llm
 from rag_app.core.vector_store import get_vector_store
 from rag_app.loaders.document_loader import SUPPORTED_EXTENSIONS
-from rag_app.services.ingestion_service import IngestionService
+from rag_app.services.ingestion_service import IngestionService , EmptyDocumentError
 from rag_app.services.rag_service import RagService
 from rag_app.services.chat_history import ChatHistoryStore
 from fastapi.responses import StreamingResponse
@@ -71,7 +71,12 @@ def ingest(
     saved_path = DATA_DIR / filename
     saved_path.write_bytes(file.file.read())
 
-    chunks = service.ingest(str(saved_path))
+    try:
+        chunks = service.ingest(str(saved_path))
+    except EmptyDocumentError as error:
+        saved_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
     return IngestResponse(filename=filename, chunks_ingested=chunks)
 
 
