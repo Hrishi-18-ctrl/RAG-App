@@ -22,3 +22,11 @@ data/*
 # Editor and OS files
 .vscode/
 .DS_Store
+
+
+eval/results/
+
+
+chroma_db_*/
+
+eval/dataset.json

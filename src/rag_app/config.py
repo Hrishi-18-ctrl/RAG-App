@@ -6,9 +6,9 @@ class Settings(BaseSettings):
 
     groq_api_key: str
     llm_model: str = "openai/gpt-oss-120b"
-    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    chunk_size: int = 1000
-    chunk_overlap: int = 200
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    chunk_size: int = 500
+    chunk_overlap: int = 100    
     retrieval_k: int = 4
     chroma_path: str = "./chroma_db"
     collection_name: str = "documents"

@@ -14,8 +14,8 @@ Chat with your documents. A conversational RAG (Retrieval-Augmented Generation) 
 
 ## Tech stack
 
-- **LLM:** Groq (`llama-3.3-70b-versatile`)
-- **Embeddings:** HuggingFace `all-MiniLM-L6-v2` (runs locally)
+- **LLM:** Groq (`openai/gpt-oss-120b`)
+- **Embeddings:** HuggingFace `BAAI/bge-small-en-v1.5` (runs locally)
 - **Vector store:** ChromaDB (persistent, local)
 - **Framework:** LangChain
 - **Backend:** FastAPI + Uvicorn
@@ -89,8 +89,39 @@ uv run streamlit run ui/app.py
 
 Then open http://localhost:8501.
 
+## Evaluation
+
+The `rag_app.evaluation` package measures retrieval and generation separately, using a golden dataset of 16 questions (12 answerable, 4 unanswerable, to test refusals).
+
+```bash
+uv run python -m rag_app.evaluation.runner --label my-run
+uv run python -m rag_app.evaluation.runner --retrieval-only   # no LLM calls
+```
+
+- **Retrieval:** hit rate and MRR, using exact-match source snippets (no LLM needed).
+- **Generation:** correctness, faithfulness, and refusal accuracy, scored 0 or 1 by an LLM judge.
+
+### Retrieval experiments (16-question dataset)
+
+| Chunk size | Embedder          | k   | Hit rate | MRR   |
+| ---------- | ----------------- | --- | -------- | ----- |
+| 1000       | all-MiniLM-L6-v2  | 4   | 0.833    | 0.653 |
+| 1000       | all-MiniLM-L6-v2  | 6   | 1.0      | 0.688 |
+| 500        | all-MiniLM-L6-v2  | 4   | 1.0      | 0.660 |
+| 500        | bge-small-en-v1.5 | 4   | 1.0      | 0.778 |
+
+### Findings
+
+- Large chunks hurt: a table of antibiotics diluted the chunk that named the organism, so retrieval missed it at chunk size 1000. Raising `k` to 6 only recovered it at the last rank. Chunk size 500 fixed it at rank 1.
+- Switching the embedder to bge-small gave the biggest MRR gain, mainly on questions about numbers inside lab tables.
+- One question failed about 40% of the time even at temperature 0, although retrieval was correct. Softening the refusal instruction in the prompt fixed it (5 of 5 on a repeat test, and two clean full runs) without hurting refusals on unanswerable questions.
+- The dataset is small and has hit a ceiling (all generation metrics at 1.0), so it can no longer separate good configurations from better ones. It needs harder questions.
+
+The defaults in `config.py` use the best configuration: chunk size 500, overlap 100, bge-small-en-v1.5, k=4.
+
 ## Known limitations
 
 - Chat history is stored in memory and resets when the server restarts.
-- Editing a file and re-ingesting it leaves the old chunks in the store.
 - No automated tests yet.
+- Page headers and footers are indexed along with the content, which wastes retrieval slots.
+- Evaluation scores come from one small dataset and one LLM that both generates and judges.

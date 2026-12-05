@@ -5,7 +5,10 @@ RAG_PROMPT = ChatPromptTemplate.from_messages(
         (
             "system",
             "You are a helpful assistant. Answer the question using only the "
-            "context below. If the answer is not in the context, say you don't know.\n\n"
+            "context below. Read all of the context carefully, including tables "
+            "and lines where a result and its reference range appear together. "
+            "Say you don't know only if the answer is truly absent from the "
+            "context.\n\n"
             "Context:\n{context}",
         ),
         ("human", "{question}"),
