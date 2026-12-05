@@ -119,6 +119,24 @@ uv run python -m rag_app.evaluation.runner --retrieval-only   # no LLM calls
 
 The defaults in `config.py` use the best configuration: chunk size 500, overlap 100, bge-small-en-v1.5, k=4.
 
+### Try the evaluation yourself
+
+The repo includes a small sample document and an example dataset so you can run the evaluation end to end. (The dataset used for the experiments above is built from private documents and is not included.)
+
+```bash
+uv run python -m rag_app.cli ingest samples/springboot.txt
+uv run python eval/check_snippets.py eval/example_dataset.json
+uv run python -m rag_app.evaluation.runner --retrieval-only --dataset eval/example_dataset.json
+uv run python -m rag_app.evaluation.runner --dataset eval/example_dataset.json --label demo
+```
+
+- The first command indexes the sample file.
+- The second verifies every `source_snippet` appears in a stored chunk, which catches PDF quirks like ligatures before they skew the scores.
+- The third reports retrieval metrics only, with no LLM calls.
+- The fourth runs the full evaluation (needs your Groq key) and saves a report in `eval/results/`.
+
+A dataset is a JSON list. Each entry has `question`, `reference_answer`, `source_snippet` (an exact phrase from the passage holding the answer, or `null`), and `answerable`. Unanswerable questions test that the bot says it doesn't know.
+
 ## Known limitations
 
 - Chat history is stored in memory and resets when the server restarts.

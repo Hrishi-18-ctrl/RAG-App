@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "question": "What is Spring Boot?",
+    "reference_answer": "Spring Boot is a framework built on top of the Spring Framework that makes it fast and easy to create production-ready Java applications.",
+    "source_snippet": "built on top of the Spring Framework",
+    "answerable": true
+  },
+  {
+    "id": 2,
+    "question": "What three annotations does @SpringBootApplication combine?",
+    "reference_answer": "@Configuration, @EnableAutoConfiguration, and @ComponentScan.",
+    "source_snippet": "@EnableAutoConfiguration",
+    "answerable": true
+  },
+  {
+    "id": 3,
+    "question": "What idea does Spring Boot follow for its default settings?",
+    "reference_answer": "Convention over configuration: it picks sensible defaults and lets you override them when needed.",
+    "source_snippet": "convention over configuration",
+    "answerable": true
+  },
+  {
+    "id": 4,
+    "question": "How much does a Spring Boot license cost?",
+    "reference_answer": "The documents do not say, so the correct response is that the answer is not known.",
+    "source_snippet": null,
+    "answerable": false
+  }
+]

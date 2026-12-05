@@ -3,7 +3,7 @@ import argparse
 from rag_app.config import settings
 from rag_app.core.llm import get_llm
 from rag_app.core.vector_store import get_vector_store
-from rag_app.evaluation.dataset import load_dataset
+from rag_app.evaluation.dataset import DEFAULT_DATASET_PATH, load_dataset
 from rag_app.evaluation.generation_evaluator import evaluate_generation
 from rag_app.evaluation.report import build_report, save_report
 from rag_app.evaluation.retrieval_evaluator import evaluate_retrieval
@@ -19,9 +19,14 @@ def main() -> None:
         action="store_true",
         help="Skip LLM calls and report retrieval metrics only",
     )
+    parser.add_argument(
+        "--dataset",
+        default=DEFAULT_DATASET_PATH,
+        help="Path to the dataset JSON file",
+    )
     args = parser.parse_args()
 
-    items = load_dataset()
+    items = load_dataset(args.dataset)
     vector_store = get_vector_store()
 
     if args.retrieval_only:
